@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 /**
 Solution 1: Use hashmap to recognize the duplicates. Since the hashmap save keys and element values and values as indices, we can know which is the duplicate of the current element. As a result, we can use a sliding window to expand when there are no duplicates and to shrink to the next element of the duplicate. We use a variable named max to store the maximum length of the valid substrings.
 0   1   2   3   4   5   6   7
@@ -54,32 +56,26 @@ b           3
 */
 
 public class Leetcode3 {
-    public int lengthOfLongestSubstring(String s) {
-        HashMap<Character, Integer> map = new HashMap<>();
+       public int lengthOfLongestSubstring(String s) {
+        int[] arr = new int[128];
+        Arrays.fill(arr, -1);
+        int max = 0;
 
-        int l = 0;
-        int r = 0;
-        int max = Integer.MIN_VALUE;
-        int count = 0;
+        int i = 0;
+        int j = 0;
 
-        while (r < s.length()) {
-            char cur = s.charAt(r);
-
-            if (!map.containsKey(cur)) {
-                map.put(cur,r);
-                count++;
+        while(j < s.length()) {
+            if(arr[s.charAt(j)] == -1 || arr[s.charAt(j)] < i) {
+                arr[s.charAt(j)] = j;
+                j++;
             } else {
-                max = Math.max(max,count);
-                int temp = map.get(cur) + 1;
-                l = temp > l ? temp : l;
-                count = r - l + 1;
-                map.put(cur, r);
+                max = Math.max(max,j - 1 - i + 1);
+                int duplicateIdx = arr[s.charAt(j)] ;
+                i = duplicateIdx + 1;
             }
-
-            r++;
         }
 
-        max = Math.max(max,count);
+        max = Math.max(max, j - 1 - i + 1);
 
         return max;
     }

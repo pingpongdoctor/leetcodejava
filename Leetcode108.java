@@ -1,4 +1,4 @@
-public /**
+/**
  * Definition for a binary tree node.
  * public class TreeNode {
  *     int val;
@@ -17,7 +17,7 @@ public /**
  Time complexity: O(n)
  Space complexity: O(h)
  */
-class Solution {
+public class Leetcode108 {
     public TreeNode sortedArrayToBST(int[] nums) {
         return buildTree(0, nums.length - 1, nums);
     }
@@ -34,6 +34,4 @@ class Solution {
 
         return cur;
     }
-} {
-    
 }
