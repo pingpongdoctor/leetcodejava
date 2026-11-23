@@ -21,6 +21,15 @@ Space complexity:
 Final space complexity: O(V + E)
 */
 
+/**
+Union find:
+time complexity O(n) since in the worst scenario, we need to look up the parent of a node in a skewed union tree
+Union find + (ranking by size or by height | path compression)
+time complexity: O(logn)
+Union find + ranking + path compression
+time complexity is alpha(n)
+*/
+
 public class Leetcode1971 {
     public boolean validPath(int n, int[][] edges, int source, int destination) {
         HashMap<Integer, List<Integer>> map = new HashMap<>();
@@ -64,5 +73,47 @@ public class Leetcode1971 {
         }
 
         return isFound;
+    }
+
+    //use path compression to flatten the path in order to reduce the time complexity
+    private int find(int[] parents, int v) {
+        if(v != parents[v]) {
+            parents[v] = find(parents, parents[v]);
+        }
+        return parents[v];
+    }
+    //unite two nodes based on rank, which limit the height of the union tree to logn and avoid the skewed tree formation
+    private void union(int x, int y, int[] rank, int[] parents)  {
+        int rootX = find(parents, x);
+        int rootY =find(parents, y);
+
+        if(rootX == rootY) {
+            return;
+        }
+
+        if(rank[rootX] > rank[rootY]) {
+            parents[rootY] = rootX;
+        } else if(rank[rootX] < rank[rootY]) {
+            parents[rootX] = rootY;
+        } else {
+            parents[rootY] = rootX;
+            rank[rootX]++;
+        }
+    }
+
+    public boolean validPath2(int n, int[][] edges, int source, int destination) {
+        int[] parents = new int[n];
+        int[] rank = new int[n];
+
+        for(int i = 0; i < n; i++) {
+            parents[i] = i;
+            rank[i] = 1;
+        }
+
+        for(int[] edge : edges) {
+            union(edge[0], edge[1], rank, parents);
+        }
+
+        return find(parents, source) == find(parents, destination);
     }
 }
