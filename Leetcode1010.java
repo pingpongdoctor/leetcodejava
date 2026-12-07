@@ -1,3 +1,5 @@
+import java.util.HashMap;
+
 /**
 Qeustions:
 What is the maximum and minimum length?
