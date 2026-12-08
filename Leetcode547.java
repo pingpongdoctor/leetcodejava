@@ -1,3 +1,6 @@
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 /**
 Since this is an undirected graph and it is mainly about connectivity (provinces), we can use union find algorithm to find the components of vertex
 
@@ -124,6 +127,42 @@ public class Leetcode547 {
                 continue;
             }
             dfs(isConnected, visited, j);
+        }
+    }
+    
+    public int findCircleNumBFS(int[][] isConnected) {
+        int count = 0;
+        int[] visited = new int[isConnected.length];
+
+        for(int i = 0; i < isConnected.length; i++) {
+            if(visited[i] == 1) {
+                continue;
+            }
+
+            bfs(isConnected, visited, i);
+            count++;
+        }
+
+        return count;
+    }
+    private void bfs(int[][] isConnected, int[] visited, int x) {
+        Deque<Integer> queue = new ArrayDeque<>();
+        queue.offer(x);
+
+        while(!queue.isEmpty()) {
+            int size = queue.size();
+
+            for(int i = 0; i < size; i++) {
+                int cur = queue.poll();
+
+                for(int j = 0; j < isConnected.length; j++) {
+                    if(isConnected[cur][j] == 0 || visited[j] == 1) {
+                        continue;
+                    }
+                        queue.offer(j);
+                        visited[j] = 1;
+                }
+            }
         }
     }
 }
