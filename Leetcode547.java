@@ -94,4 +94,36 @@ public class Leetcode547 {
 
         count--;
     }
+
+
+     public int findCircleNumDFS(int[][] isConnected) {
+        int count = 0;
+        int[] visited = new int[isConnected.length];
+
+        for(int i = 0; i < isConnected.length; i++) {
+            if(visited[i] == 1) {
+                continue;
+            }
+
+            dfs(isConnected, visited, i);
+            count++;
+        }
+
+        return count;
+    }
+
+    private void dfs(int[][] isConnected, int[] visited, int i) {
+        if(visited[i] == 1) {
+            return;
+        }
+
+        visited[i] = 1;
+
+        for(int j = 0; j < isConnected.length; j++) {
+            if(isConnected[i][j] == 0) {
+                continue;
+            }
+            dfs(isConnected, visited, j);
+        }
+    }
 }
