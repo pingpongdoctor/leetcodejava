@@ -9,10 +9,14 @@ Count indegree nodes. BFS to each node. Every time processing a node which stand
 
 Time complexity: O(V + E)
 Space complexity: O(V + E)
+
+Using DFS to check if the directed graph has cycle by using a states (not being visited, being on the path, already left the path). We need to dfs on every node since the graph can have separate components of node. If a node with state 1 is visited, it is visted twice in the same path meaning there is a cycle so we can not study all courses as we fall in a loop on a path.
+Time complexity: O(V + E)
+Space complexity: O(V + E)
 */
 
 public class Leetcode207 {
-    public boolean canFinish(int numCourses, int[][] prerequisites) {
+    public boolean canFinishBFS(int numCourses, int[][] prerequisites) {
         int[] indegree = new int[numCourses];
         List<List<Integer>> list = new ArrayList<>();
 
@@ -54,4 +58,46 @@ public class Leetcode207 {
 
         return count == numCourses;
     }
+
+    public boolean canFinishDFS(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> list = new ArrayList<>();
+        for(int i = 0; i < numCourses; i++) {
+            list.add(new ArrayList<>());
+        }
+        int[] state = new int[numCourses];
+
+        for(int[] pair : prerequisites) {
+            int a = pair[0];
+            int b = pair[1];
+            list.get(b).add(a);
+        }
+
+        for(int i = 0; i < numCourses; i++) {
+            if(dfs(i, list, state)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private boolean dfs(int x, List<List<Integer>> list, int[] state) {
+        if(state[x] == 1) {
+            return true;
+        }
+        if(state[x] == 2) {
+            return false;
+        }
+
+        state[x] = 1;
+        for(int n : list.get(x)) {
+            if(dfs(n,list,state)) {
+                return true;
+            }
+        }
+
+        state[x] = 2;
+        return false;
+    
+}
 }
