@@ -9,10 +9,17 @@ To solve this problem, we need a heap that store the nodes with shortest distanc
 
 Time complexity: O(V for processing each node + E for looping through edges + 2ElogV for push and pop E time, it is logE but since E <= V^2 so logE <= logV^2 = 2logV so we turn logE to logV in the worst scenario)
 Space complexity: 0(V + E)
+
+Use Bellman-Ford: relax every edge up to n - 1 rounds to find the shortest distance from k to every node.
+An nth round checks for a negative cycle reachable from k. Stop early if a round changes nothing.
+The answer is the largest shortest distance, or -1 if any node is unreachable.
+
+Time complexity: O(V * E)
+Space complexity: O(V) for dist
 */
 
 public class Leetcode743 {
-    public int networkDelayTime(int[][] times, int n, int k) {
+    public int networkDelayTimeDijkstra(int[][] times, int n, int k) {
         List<List<int[]>> list = new ArrayList<>();
         for(int i = 0; i <= n; i++) {
             list.add(new ArrayList<>());
@@ -53,6 +60,46 @@ public class Leetcode743 {
                 return -1;
             }
             max = Math.max(max, dist[i]);
+        }
+        return max;
+    }
+
+    public int networkDelayTimeBellmanFord(int[][] times, int n, int k) {
+        int[] dist = new int[n+1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0;
+        int[] prev = new int[n+1];
+        prev[k] = k;
+
+        boolean update = false;
+        for(int i = 1; i <= n; i++) {
+            for(int[] time : times) {
+                int u = time[0];
+                if(dist[u] == Integer.MAX_VALUE) {
+                    continue;
+                }
+                int v = time[1];
+                int w = time[2];
+                int d = dist[u] + w;
+                if(d < dist[v]) {
+                    dist[v] = d;
+                    prev[v] = u;
+                    update = true;
+                }
+            }
+            if(update == false) {
+                break;
+            }
+            update = false;
+        }
+
+        int max = Integer.MIN_VALUE;
+        for(int i = 1; i < dist.length; i++) {
+            int cur = dist[i];
+            if(cur == Integer.MAX_VALUE) {
+                return -1;
+            }
+            max = Math.max(max, cur);
         }
         return max;
     }
